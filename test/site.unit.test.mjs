@@ -44,10 +44,10 @@ test('tous les liens et ressources locales pointent vers des fichiers existants'
 test('les images ont un texte alternatif et les liens externes nouvel onglet sont protégés',()=>{
   for(const file of pages){
     const html=read(file);
-    for(const [,tag] of html.matchAll(/<img\b[^>]*>/gi)){
+    for(const [tag] of html.matchAll(/<img\b[^>]*>/gi)){
       assert.match(tag, /\balt=["'][^"']*["']/i,file+' image without alt');
     }
-    for(const [,tag] of html.matchAll(/<a\b[^>]*target=["']_blank["'][^>]*>/gi)){
+    for(const [tag] of html.matchAll(/<a\b[^>]*target=["']_blank["'][^>]*>/gi)){
       assert.match(tag,/rel=["'][^"']*noopener[^"']*["']/i,file+' unsafe target blank');
     }
   }
