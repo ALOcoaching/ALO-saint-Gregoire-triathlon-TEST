@@ -32,6 +32,22 @@
 @media(max-width:700px){.news-tab{top:auto;bottom:22%;font-size:12px;padding:13px 9px}.news-drawer{width:min(380px,94vw)}}
 @media(prefers-reduced-motion:reduce){.news-drawer,.news-backdrop{transition:none}}
 
+
+/* Correctifs de largeur du panneau latéral, notamment sur mobile */
+.news-drawer{width:380px;max-width:calc(100vw - 42px);box-sizing:border-box;overflow:hidden}
+.news-drawer-head,.news-drawer-body{width:100%;min-width:0;box-sizing:border-box}
+.news-drawer-body{overflow-x:hidden}
+.news-source,.news-facebook{width:100%;min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden}
+.news-source h3,.news-source p,.news-source a{overflow-wrap:anywhere;word-break:normal}
+.news-facebook iframe{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:700px){
+ .news-drawer{width:380px;max-width:calc(100vw - 42px)}
+ .news-drawer-head{padding:18px 16px}
+ .news-drawer-head h2{font-size:21px}
+ .news-drawer-body{padding:14px;gap:12px}
+ .news-facebook iframe{height:400px}
+}
+
 </style>
 </head>
 <body>
