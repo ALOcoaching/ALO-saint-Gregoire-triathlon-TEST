@@ -56,7 +56,7 @@ test('les images ont un texte alternatif et les liens externes nouvel onglet son
 test('les pages secondaires chargent le vrai menu mobile et ses styles',()=>{
   const css=read('assets/style.css');
   assert.match(css,/\.links\.is-open\s*\{/);
-  assert.match(css,/@media\s*\(max-width:\s*760px\)/);
+  assert.match(css,/@media\s*\(max-width:\s*900px\)/);
   for(const file of pages.slice(1)){
     const html=read(file);
     assert.match(html,/<button[^>]+class=["']menu-toggle["']/i,file+' menu button');
