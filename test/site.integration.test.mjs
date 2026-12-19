@@ -41,8 +41,13 @@ test('menu mobile : ouverture, navigation et fermeture sur chaque page',async()=
     await button.click();
     assert.equal(await button.getAttribute('aria-expanded'),'true',file+' menu did not open');
     assert.equal(await page.locator('#site-menu a').first().isVisible(),true,file+' menu links hidden');
-    await page.locator('#site-menu a[href="pratiquer.html"]').click();
-    assert.match(page.url(),/pratiquer\.html$/,file+' navigation failed');
+    if(file==='index.html'){
+      await page.locator('#site-menu a[href="#pratiques"]').click();
+      assert.equal(new URL(page.url()).hash,'#pratiques','index anchor navigation failed');
+    }else{
+      await page.locator('#site-menu a[href="pratiquer.html"]').click();
+      assert.match(page.url(),/pratiquer\.html$/,file+' navigation failed');
+    }
     assert.equal(await page.locator('.menu-toggle').getAttribute('aria-expanded'),'false','menu did not close');
   }
   await context.close();
