@@ -1,0 +1,10 @@
+{
+  "name": "saint-gregoire-triathlon-site-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:unit": "node --test test/site.unit.test.mjs",
+    "test:integration": "node --test test/site.integration.test.mjs"
+  }
+}
