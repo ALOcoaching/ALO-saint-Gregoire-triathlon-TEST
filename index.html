@@ -55,6 +55,16 @@
 .news-source a:focus-visible{outline:3px solid #d84b91;outline-offset:3px;border-radius:6px}
 .news-source a:hover{text-decoration:underline}
 
+
+#fftri-live-list{display:grid;gap:12px;margin-top:12px}
+.fftri-live-card{border-top:1px solid #eee8f0;padding-top:12px}
+.fftri-live-card:first-child{border-top:0;padding-top:0}
+.fftri-live-card time{display:block;color:#8b4770;font-size:10px;font-weight:900;letter-spacing:1px;margin-bottom:6px}
+.fftri-live-card h4{font-size:15px;line-height:1.35;color:#211b37;margin:0 0 7px}
+.fftri-live-card p{font-size:13px;line-height:1.5;color:#6b6574;margin:0 0 8px}
+.fftri-live-card img{display:block;width:100%;height:auto;max-height:150px;object-fit:cover;border-radius:9px;margin:8px 0}
+.fftri-live-card a{display:inline-block;padding:7px 0;min-height:38px;color:#75406f;font-weight:850;font-size:13px}
+
 </style>
 </head>
 <body>
@@ -215,12 +225,38 @@ const menuButton=document.querySelector(".menu-toggle");const siteMenu=document.
 menuButton.addEventListener("click",()=>{const isOpen=siteMenu.classList.toggle("open");menuButton.setAttribute("aria-expanded",String(isOpen));menuButton.setAttribute("aria-label",isOpen?"Fermer le menu":"Ouvrir le menu");menuButton.textContent=isOpen?"×":"☰"});
 siteMenu.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{siteMenu.classList.remove("open");menuButton.setAttribute("aria-expanded","false");menuButton.setAttribute("aria-label","Ouvrir le menu");menuButton.textContent="☰"}));
 
+
+let fftriLoadedAt=0;
+async function loadFftriNews(){
+ const status=document.querySelector("#fftri-status");
+ const list=document.querySelector("#fftri-live-list");
+ if(!status||!list)return;
+ status.textContent="Chargement des dernières actualités FFTRI…";
+ try{
+  const response=await fetch("/api/fftri",{headers:{Accept:"application/json"},cache:"no-store"});
+  if(!response.ok)throw new Error("Flux indisponible");
+  const data=await response.json();
+  if(!Array.isArray(data.articles)||!data.articles.length)throw new Error("Aucun article reçu");
+  const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+  list.innerHTML=data.articles.map(article=>{
+   const date=article.date?new Date(article.date).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):"Actualité récente";
+   const image=article.image?'<img loading="lazy" src="'+esc(article.image)+'" alt="">':"";
+   return '<article class="fftri-live-card"><time>'+esc(date)+'</time><h4>'+esc(article.title)+'</h4>'+image+(article.excerpt?'<p>'+esc(article.excerpt)+'</p>':"")+'<a href="'+esc(article.url)+'" target="_blank" rel="noopener noreferrer">Lire l’article complet ↗</a></article>';
+  }).join("");
+  status.textContent="Mis à jour à l’ouverture · "+new Date(data.fetchedAt).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  fftriLoadedAt=Date.now();
+ }catch(error){
+  status.textContent="Les actualités FFTRI ne sont pas disponibles pour le moment.";
+  list.innerHTML='<a href="https://www.fftri.com/actualites/" target="_blank" rel="noopener noreferrer">Consulter le site FFTRI ↗</a>';
+ }
+}
+
 const newsDrawer=document.querySelector("#news-drawer");
 const newsOpen=document.querySelector("#news-open");
 const newsClose=document.querySelector("#news-close");
 const newsBackdrop=document.querySelector("#news-backdrop");
 function setNewsOpen(open){newsDrawer.classList.toggle("open",open);newsBackdrop.classList.toggle("open",open);newsOpen.setAttribute("aria-expanded",String(open));newsDrawer.setAttribute("aria-hidden",String(!open));}
-newsOpen.addEventListener("click",()=>setNewsOpen(true));
+newsOpen.addEventListener("click",()=>{setNewsOpen(true);loadFftriNews();});
 newsClose.addEventListener("click",()=>setNewsOpen(false));
 newsBackdrop.addEventListener("click",()=>setNewsOpen(false));
 document.addEventListener("keydown",event=>{if(event.key==="Escape")setNewsOpen(false)});
